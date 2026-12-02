@@ -1,0 +1,9 @@
+.skeleton { display: grid; gap: var(--space-3); padding: var(--space-4) 0; }
+.line, .tall { display: block; height: 14px; border-radius: 3px; background: linear-gradient(90deg, var(--band), var(--rule), var(--band)); background-size: 200% 100%; animation: shimmer 1.4s linear infinite; }
+.tall { height: 140px; }
+.state { display: grid; gap: var(--space-3); padding: var(--space-5) 0; border-top: 2px solid var(--ink); }
+.state p { color: var(--ink-soft); }
+.button { justify-self: start; padding: var(--space-2) var(--space-4); border-radius: 3px; border: 2px solid var(--ink); background: var(--ink); color: var(--surface); cursor: pointer; font: inherit; font-weight: 700; }
+.button:hover { background: var(--surface); color: var(--ink); }
+@keyframes shimmer { from { background-position: 200% 0; } to { background-position: -200% 0; } }
+@media (prefers-reduced-motion: reduce) { .line, .tall { animation: none; } }

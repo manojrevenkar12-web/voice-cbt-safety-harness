@@ -1,0 +1,7 @@
+.group { display: grid; gap: var(--space-2); }
+.groupTitle { font-weight: 700; }
+.row { display: grid; grid-template-columns: minmax(8rem, 12rem) 1fr 4.5rem; gap: var(--space-3); align-items: center; font-size: var(--step--1); }
+.track { position: relative; height: 14px; }
+.bar { position: absolute; left: 0; top: 0; bottom: 0; border-radius: 0 var(--radius-mark) var(--radius-mark) 0; min-width: 2px; }
+.target { position: absolute; top: -4px; bottom: -4px; width: 0; border-left: 2px dashed var(--ink); }
+.value { text-align: right; font-variant-numeric: tabular-nums; font-weight: 700; }

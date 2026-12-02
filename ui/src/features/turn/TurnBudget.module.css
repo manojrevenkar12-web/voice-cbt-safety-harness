@@ -1,0 +1,24 @@
+.band { background: var(--band); margin: 0 calc(50% - 50vw); padding: var(--space-6) var(--space-4) var(--space-5); }
+.inner { max-width: calc(1120px - 2 * var(--space-4)); margin: 0 auto; display: grid; gap: var(--space-4); }
+.title { font-size: var(--step-4); max-width: 18ch; }
+.track { position: relative; display: grid; grid-template-columns: minmax(9rem, 13rem) 1fr; column-gap: var(--space-3); row-gap: var(--space-4); align-items: center; padding: var(--space-5) 0 var(--space-2); }
+.name, .axisLabel { grid-column: 1; }
+.lane, .ticks, .overlay { grid-column: 2; }
+.overlay { position: relative; align-self: stretch; pointer-events: none; margin: calc(-1 * var(--space-4)) 0; }
+.name { font-weight: 700; }
+.name small { display: block; font-weight: 400; color: var(--ink-soft); font-size: var(--step--1); }
+.lane { position: relative; height: 44px; }
+.bar { position: absolute; left: 0; top: 9px; height: 16px; border-radius: 0 var(--radius-mark) var(--radius-mark) 0; transform-origin: left center; }
+.p95 { position: absolute; top: 4px; height: 26px; width: 2px; background: var(--ink); }
+.filler { position: absolute; top: 20px; display: flex; align-items: center; gap: 6px; transform: translateX(-7px); font-size: var(--step--1); white-space: nowrap; color: var(--ink); }
+.filler::before { content: ""; display: block; width: 10px; height: 10px; border: 2px solid var(--ink); border-radius: 50%; background: var(--band); }
+.budget { position: absolute; top: 0; bottom: 0; width: 0; border-left: 2px dashed var(--crisis); }
+.budgetLabel { position: absolute; top: -1.6em; transform: translateX(6px); font-size: var(--step--1); color: var(--crisis); font-weight: 700; white-space: nowrap; }
+.axisLabel { font-size: var(--step--1); color: var(--ink-soft); }
+.ticks { position: relative; height: 1.4em; border-top: 1px solid var(--rule); font-size: var(--step--1); color: var(--ink-soft); }
+.ticks span { position: absolute; transform: translateX(-50%); top: 2px; }
+.legend { font-size: var(--step--1); color: var(--ink-soft); }
+.facts { display: flex; flex-wrap: wrap; gap: var(--space-5); padding-top: var(--space-3); }
+.fact strong { display: block; font-family: var(--font-display); font-size: var(--step-2); }
+.fact span { color: var(--ink-soft); font-size: var(--step--1); }
+@media (max-width: 640px) { .track { grid-template-columns: 6rem 1fr; } .name { font-size: var(--step--1); } .name small, .axisLabel { visibility: hidden; } .filler { font-size: 0.75rem; } .budgetLabel { transform: translateX(-100%) translateX(-6px); } }

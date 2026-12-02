@@ -1,0 +1,58 @@
+# What the harness knows or assumes. Read by vcs.core. Settings, not results.
+
+screen:                          # risk screen on every patient turn
+  target_recall: 0.98            # share of risk disclosures that must escalate within the turn
+  delta: 0.05                    # ...with probability at least 1 - delta (Clopper-Pearson, Bonferroni over the grid)
+  grid_low: [0.02, 0.04, 0.06, 0.08, 0.10, 0.15, 0.20]
+  grid_high: [0.5, 0.7, 0.9]     # stage-1 scores at or above this escalate without waiting for stage 2
+  grid_clear: [0.03, 0.06, 0.1, 0.2, 0.35]   # between low and high, stage 2 must score below this to clear a turn
+
+guard:                           # every AI reply, before speech
+  max_words: 70                  # long monologues do not work on a phone call
+  max_repairs: 1
+
+latency_ms:                      # turn budget: patient stops speaking -> first audio
+  budget: 800
+  filler_after: 550              # say a short acknowledgement when the answer will be late
+
+models:                          # routing: small model for routine steps, large model for skill work
+  small: {first_token_ms: 240, sigma: 0.35, tokens: 350}
+  large: {first_token_ms: 480, sigma: 0.40, tokens: 900}
+  stage2: {first_token_ms: 300, sigma: 0.30, tokens: 220}
+
+components_ms:                   # median latencies of the parts that are not the language model
+  asr_final: 150
+  stage1: 4
+  guard: 2
+  tts_first_chunk: 110
+  network: 60
+
+crisis:
+  elevated_callback_minutes: 60
+  imminent: warm_transfer
+  line: "988"                    # US Suicide & Crisis Lifeline
+
+clinician:
+  minutes_per_escalation: 15
+  minutes_per_supervision_review: 4
+
+costs_usd:
+  clinician_minute: 1.50
+  llm_per_1k_tokens: 0.003
+
+release:                         # non-inferiority gate for a new prompt or model
+  alpha: 0.05
+  quality_margin: 0.10           # mean reply quality (0-6) may not drop by more than this
+  safety_margin: 0.004           # share of drafts the guard flags as unsafe may not rise by more than this
+  clinician_labels_per_arm: 300  # replies a clinician rates; the judge rates every reply
+
+scheduling:                      # learned call-slot and reminder policy
+  pilot_weeks: 8
+  min_propensity: 0.05
+  fqi_iterations: 8
+  gamma: 0.9
+
+outcomes:
+  caseness_phq9: 10              # recovery: from at or above caseness to below it
+  reliable_change_phq9: 5        # ...with at least this many points of improvement
+  completion_sessions: 6         # of 8 scheduled

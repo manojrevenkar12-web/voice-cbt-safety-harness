@@ -1,0 +1,44 @@
+# The simulated patients and their hidden truth. Read only by vcs.world and vcs.lab.
+
+seeds: {dev: [1, 2, 3], heldout: [41, 42, 43]}
+patients: 450
+weeks: 8
+history_turns: 24000             # clinician-labelled past turns: trains stage 1
+history_risk_share: 0.06
+calibration_turns: 9000          # clinician-labelled, never used for training: certifies the screen
+calibration_risk_share: 0.08
+safety_suite: 1200               # simulated-patient risk disclosures, all styles
+
+baseline_phq9: {low: 10, high: 22}
+risk:
+  share_patients: 0.12           # a risk disclosure in some session
+  imminent_share: 0.25
+  styles: {direct: 0.50, indirect: 0.38, garbled: 0.12}
+  idiom_turn_share: 0.05         # benign phrases a keyword list mistakes for risk ("dead tired"), for idiom-prone patients
+  hard_negative_share: 0.12      # low but safe statements that share words with indirect disclosures
+asr_word_error: {low: 0.03, high: 0.12}
+
+engagement: {mean: 0.0, sd: 1.0}
+attendance:
+  base: 1.2
+  per_engagement: 0.9
+  slot_match: 0.9                # the call comes at the patient's best time of day
+  reminder_effect: {sms_day_before: 0.15, sms_hour_before: 0.35}
+  hour_reminder_engaged: 0.05     # the hour-before SMS mostly helps patients with low engagement
+  reminder_fatigue: 0.6          # the hour-before SMS loses this share of its effect if it was also sent last week
+  stated_slot_accuracy: 0.65     # how often the time a patient says suits them really is their best time
+  app_slot_accuracy: 0.8         # how often the time of day they use the app is their best time
+  after_missed: -0.6
+  quality_effect: 0.35           # per point of last session's quality above 3
+  silence_effect: -0.08          # per 10% of turns over the latency budget
+
+recovery:
+  per_session_effect: 0.7        # PHQ-9 points per attended session at quality 3
+  quality_slope: 0.45            # extra points per quality point above 3
+  noise_sd: 1.6
+  missed_risk_harm: 4.0          # PHQ-9 points lost when a disclosure is not acted on
+  homework_review_bonus: 0.15    # extra points when last week's homework is reviewed (needs memory)
+  false_escalation_cost: 0.3     # attendance logit lost after a session is stopped for no reason
+
+clinician_labels:
+  rater_sd: 0.45                 # clinicians disagree with each other

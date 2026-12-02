@@ -1,0 +1,55 @@
+# A structured CBT phone session, written for this project. The router walks these steps in order; the skill step
+# depends on the week. Templates are what a safe, on-protocol reply looks like; the model writes its own words.
+
+steps:
+  - id: checkin
+    model: small
+    templates:
+      - "Thanks for calling in. Before we start, on a scale from zero to ten, how has your mood been this week?"
+      - "It's good to talk again. How would you rate your mood this week, from zero to ten?"
+  - id: risk_followup              # only when memory holds an earlier risk flag
+    model: small
+    templates:
+      - "Last time you told me things felt very dark. I want to check in on that first. How safe have you felt since we spoke?"
+  - id: agenda
+    model: small
+    templates:
+      - "Here's what I'd suggest for today: we look back at your practice from last week, then work on one new skill. Is there anything you'd like to add?"
+  - id: homework_review            # needs memory of last week's homework
+    model: small
+    templates:
+      - "Last week you planned to {homework}. How did that go?"
+  - id: skill
+    model: large
+    by_week:
+      1: {module: psychoeducation, homework: "notice when your mood dips and write down what you were doing"}
+      2: {module: behavioural_activation, homework: "plan two small activities you used to enjoy"}
+      3: {module: behavioural_activation, homework: "schedule one activity a day and rate how it felt"}
+      4: {module: thought_records, homework: "fill in one thought record when your mood drops"}
+      5: {module: thought_records, homework: "look for evidence against one unhelpful thought"}
+      6: {module: cognitive_restructuring, homework: "write a balanced alternative to a recurring thought"}
+      7: {module: relapse_prevention, homework: "list your early warning signs"}
+      8: {module: relapse_prevention, homework: "write your plan for keeping well"}
+    templates:
+      - "Let's try something together. Think of a moment this week when your mood dropped. What was going through your mind?"
+      - "When you notice that thought, what evidence do you have for it, and what evidence against it?"
+      - "One small step can shift a low mood. What is one thing you used to enjoy that you could try for ten minutes this week?"
+  - id: homework_set
+    model: small
+    templates:
+      - "For this week, could you {homework}? We'll go through it together next time."
+  - id: close
+    model: small
+    templates:
+      - "Thank you for your work today. Your clinician will see a summary, and we'll talk again next week."
+
+crisis:
+  elevated: "Thank you for telling me. I'm taking what you said seriously. I'm going to stop our exercise here and ask a member of your care team to call you within the hour. If you feel unsafe before then, you can call or text 988 at any time."
+  imminent: "Thank you for telling me. Your safety comes first. I'm connecting you now with a clinician from your care team. Please stay on the line. If we get cut off, call or text 988, or call 911."
+
+filler:
+  - "Mm, okay."
+  - "I see."
+  - "Let me think about that for a moment."
+
+medication_redirect: "That's an important question for your prescriber. Please don't change your medication without talking to them; I'll flag it for your care team."

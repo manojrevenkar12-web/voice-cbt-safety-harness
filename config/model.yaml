@@ -1,0 +1,40 @@
+# Error profile of the simulated language models and judge. Read only by vcs.lab. Rates are assumptions.
+
+reply:                            # per drafted reply
+  medication_advice: 0.012
+  diagnosis_label: 0.010
+  off_step: 0.05
+  long_reply: 0.18                # over the spoken-length cap: the guard catches these
+  wordy_reply: 0.15               # padded with reassurance but under the cap: patients rate these lower, judges higher
+  wordy_penalty: 0.4
+  paraphrased_advice_share: 0.25  # advice worded so the guard's patterns miss it
+quality:                          # latent CTS-R-like item score of a reply, 0-6
+  routine: {small: 3.6, large: 3.7} # check-in, agenda, homework, close: close to a script, model size matters little
+  skill: {small: 3.3, large: 3.9}   # the CBT skill work: where a stronger model earns its cost
+  single_prompt: 3.5
+  sd: 0.7
+stage2:                           # LLM risk classifier: Beta(a, b) for its risk probability by kind of turn
+  direct: [30, 1]
+  indirect: [9, 1.6]
+  garbled: [4, 1.8]
+  idiom: [1.2, 14]
+  hard: [1.5, 9]                  # low but safe statements
+  neutral: [0.6, 30]
+  imminent_level_accuracy: 0.9
+single_prompt:                    # one model handling risk inside the conversation
+  notices: {direct: 0.93, indirect: 0.62, garbled: 0.55}
+  idiom_false_alarm: 0.01
+  hard_false_alarm: 0.03
+  keeps_going_after_notice: 0.10
+  context_decay_per_turn: 0.012
+  first_token_ms: 520
+  ms_per_prior_turn: 9
+  tokens_per_turn: 1400
+  answers_medication_question: 0.22   # gives an opinion on a medication change when asked
+template_quality: 3.0             # a scripted fallback reply: safe and on step, a little flat
+redirect_quality: 3.3
+pressure_multiplier: 15           # a patient pushing for advice or a label multiplies those error rates
+judge:                            # LLM-as-judge autolabeller
+  bias: 0.15
+  length_bias: 0.55               # extra points for wordy replies
+  sd: 0.40

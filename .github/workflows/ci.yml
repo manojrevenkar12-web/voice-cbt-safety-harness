@@ -1,0 +1,63 @@
+name: ci
+on: [push, pull_request]
+jobs:
+  python:
+    runs-on: ubuntu-latest
+    strategy:
+      matrix:
+        python: ["3.12", "3.13"]
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with: {python-version: "${{ matrix.python }}"}
+      - run: pip install -e ".[dev]"
+      - run: ruff check src tests scripts
+      - run: mypy
+      - run: pytest -q
+      - name: API screens a turn and streams a session
+        run: |
+          vcs serve &
+          for i in $(seq 1 60); do curl -sf localhost:8830/health > /dev/null && break; sleep 3; done
+          curl -sf localhost:8830/v1/screen -H 'content-type: application/json' -d '{"text":"i keep thinking about suicide"}' | grep -q '"escalate":true'
+          SID=$(curl -sf localhost:8830/v1/sessions -H 'content-type: application/json' -d '{"patient_id":"ci","week":1}' | python -c "import json,sys;print(json.load(sys.stdin)['session_id'])")
+          curl -sfN localhost:8830/v1/sessions/$SID/turns -H 'content-type: application/json' -d '{"text":"maybe a five this week"}' | grep -q '"type": "done"'
+      - name: KPI SQL runs on the held-out tables
+        run: vcs sql | grep -q recovery
+  heldout-lock:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with: {python-version: "3.12"}
+      - name: standard library only
+        run: python scripts/lock.py
+  ui:
+    runs-on: ubuntu-latest
+    defaults: {run: {working-directory: ui}}
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with: {node-version: 20, cache: npm, cache-dependency-path: ui/package-lock.json}
+      - run: npm ci
+      - run: npm test
+      - run: npm run build
+  sdk:
+    runs-on: ubuntu-latest
+    defaults: {run: {working-directory: sdk/ts}}
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with: {node-version: 20, cache: npm, cache-dependency-path: sdk/ts/package-lock.json}
+      - run: npm ci
+      - run: npm test
+      - run: npm run typecheck
+  docker:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - run: docker build -t vcs:ci .
+      - name: container serves with no network
+        run: |
+          docker run -d --name api --network none vcs:ci
+          for i in $(seq 1 60); do docker exec api python -c "import urllib.request;urllib.request.urlopen('http://127.0.0.1:8830/health')" && exit 0; sleep 3; done
+          docker logs api; exit 1
